@@ -1110,7 +1110,7 @@ index 9437d65a097..ce9ee605586 100644
  CONFIG_SYS_CONSOLE_IS_IN_ENV=y
 diff --git a/configs/sam9x75_routercore_nandflash_defconfig b/configs/sam9x75_routercore_nandflash_defconfig
 new file mode 100644
-index 00000000000..d78482f7869
+index 00000000000..0235aa053dd
 --- /dev/null
 +++ b/configs/sam9x75_routercore_nandflash_defconfig
 @@ -0,0 +1,123 @@
