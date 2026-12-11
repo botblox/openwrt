@@ -1,79 +1,81 @@
-From 73ce8864649080ba3b3858caf08f11a1f6448d01 Mon Sep 17 00:00:00 2001
-From: Aaron Elijah <aaronzakelijah@googlemail.com>
-Date: Fri, 28 Feb 2025 23:44:51 +0000
-Subject: [PATCH] feat: board: switchbloxrugged ruggedsom support
+From 557c35981cc6e717963fccc51bd84d17ac2c1f10 Mon Sep 17 00:00:00 2001
+From: AaronElijah <aaronzakelijah@googlemail.com>
+Date: Fri, 11 Dec 2026 12:44:39 +0000
+Subject: [PATCH] feat: board: rugged_som support
 
 - KSZ8567 support
+- Use ext4load for the OpenWrt ext4 boot partition instead of the FAT-oriented defaults
 ---
- arch/arm/dts/Makefile                         |    2 +
- arch/arm/dts/imx6ull-botblox-swr-som-emmc.dts |   17 +
- arch/arm/dts/imx6ull-botblox-swr-som.dts      |  384 ++++++
- arch/arm/mach-imx/mx6/Kconfig                 |   12 +
- board/botblox/common/Makefile                 |   92 ++
- board/botblox/common/arm_sleep.c              |  130 ++
- board/botblox/common/cadmus.c                 |   78 ++
- board/botblox/common/cadmus.h                 |   37 +
- board/botblox/common/cds_pci_ft.c             |   18 +
- board/botblox/common/cds_via.c                |   96 ++
- board/botblox/common/cmd_esbc_validate.c      |   86 ++
- board/botblox/common/eeprom.h                 |   33 +
- board/botblox/common/emc2305.c                |   62 +
- board/botblox/common/emc2305.h                |   22 +
- board/botblox/common/epdc_setup.c             |  225 ++++
- board/botblox/common/fman.c                   |   89 ++
- board/botblox/common/fman.h                   |   14 +
- board/botblox/common/fsl_chain_of_trust.c     |  160 +++
- board/botblox/common/fsl_validate.c           |  975 +++++++++++++++
- board/botblox/common/i2c_common.c             |   34 +
- board/botblox/common/i2c_common.h             |   30 +
- board/botblox/common/i2c_mux.c                |   62 +
- board/botblox/common/i2c_mux.h                |   16 +
- board/botblox/common/ics307_clk.c             |  149 +++
- board/botblox/common/ics307_clk.h             |   14 +
- board/botblox/common/ls102xa_stream_id.c      |   35 +
- board/botblox/common/mc34vr500.c              |   95 ++
- board/botblox/common/mmc.c                    |   49 +
- board/botblox/common/mpc85xx_sleep.c          |   97 ++
- board/botblox/common/ngpixis.c                |  248 ++++
- board/botblox/common/ngpixis.h                |   60 +
- board/botblox/common/ns_access.c              |  241 ++++
- board/botblox/common/p_corenet/Makefile       |    7 +
- board/botblox/common/p_corenet/law.c          |   36 +
- board/botblox/common/p_corenet/tlb.c          |  160 +++
- board/botblox/common/pfuze.c                  |  173 +++
- board/botblox/common/pfuze.h                  |   17 +
- board/botblox/common/qixis.c                  |  388 ++++++
- board/botblox/common/qixis.h                  |  190 +++
- board/botblox/common/qsfp_eeprom.c            |   90 ++
- board/botblox/common/qsfp_eeprom.h            |   14 +
- board/botblox/common/qspi_header              |  128 ++
- board/botblox/common/recovery_keypad.c        |   60 +
- board/botblox/common/recovery_keypad.h        |   13 +
- board/botblox/common/sdhc_boot.c              |   79 ++
- board/botblox/common/sgmii_riser.h            |   16 +
- board/botblox/common/sleep.h                  |   20 +
- board/botblox/common/spl.h                    |   12 +
- board/botblox/common/sys_eeprom.c             |  649 ++++++++++
- board/botblox/common/tcpc.c                   | 1069 +++++++++++++++++
- board/botblox/common/tcpc.h                   |  472 ++++++++
- board/botblox/common/via.h                    |   18 +
- board/botblox/common/vid.c                    |  796 ++++++++++++
- board/botblox/common/vid.h                    |   75 ++
- board/botblox/common/vsc3316_3308.h           |   23 +
- board/botblox/switchbloxrugged_som/Kconfig    |   18 +
- .../botblox/switchbloxrugged_som/MAINTAINERS  |    2 +
- board/botblox/switchbloxrugged_som/Makefile   |    4 +
- .../botblox/switchbloxrugged_som/imximage.cfg |  196 +++
- .../switchbloxrugged_som/imximage_lpddr2.cfg  |  127 ++
- board/botblox/switchbloxrugged_som/plugin.S   |  259 ++++
- .../switchbloxrugged_som.c                    |  362 ++++++
- configs/botblox_swr_som_defconfig             |  108 ++
- configs/botblox_swr_som_emmc_defconfig        |  108 ++
- drivers/net/ksz9477.c                         |  270 +++--
- include/configs/switchbloxrugged_som.h        |  191 +++
- 66 files changed, 9706 insertions(+), 106 deletions(-)
- create mode 100755 arch/arm/dts/imx6ull-botblox-swr-som-emmc.dts
- create mode 100755 arch/arm/dts/imx6ull-botblox-swr-som.dts
+ arch/arm/dts/Makefile                        |    2 +
+ arch/arm/dts/imx6ull-botblox-som-emmc.dts    |   17 +
+ arch/arm/dts/imx6ull-botblox-som.dts         |  384 +++++++
+ arch/arm/mach-imx/mx6/Kconfig                |   12 +
+ board/botblox/common/Makefile                |   92 ++
+ board/botblox/common/arm_sleep.c             |  130 +++
+ board/botblox/common/cadmus.c                |   78 ++
+ board/botblox/common/cadmus.h                |   37 +
+ board/botblox/common/cds_pci_ft.c            |   18 +
+ board/botblox/common/cds_via.c               |   96 ++
+ board/botblox/common/cmd_esbc_validate.c     |   86 ++
+ board/botblox/common/eeprom.h                |   33 +
+ board/botblox/common/emc2305.c               |   62 +
+ board/botblox/common/emc2305.h               |   22 +
+ board/botblox/common/epdc_setup.c            |  225 ++++
+ board/botblox/common/fman.c                  |   89 ++
+ board/botblox/common/fman.h                  |   14 +
+ board/botblox/common/fsl_chain_of_trust.c    |  160 +++
+ board/botblox/common/fsl_validate.c          |  975 ++++++++++++++++
+ board/botblox/common/i2c_common.c            |   34 +
+ board/botblox/common/i2c_common.h            |   30 +
+ board/botblox/common/i2c_mux.c               |   62 +
+ board/botblox/common/i2c_mux.h               |   16 +
+ board/botblox/common/ics307_clk.c            |  149 +++
+ board/botblox/common/ics307_clk.h            |   14 +
+ board/botblox/common/ls102xa_stream_id.c     |   35 +
+ board/botblox/common/mc34vr500.c             |   95 ++
+ board/botblox/common/mmc.c                   |   49 +
+ board/botblox/common/mpc85xx_sleep.c         |   97 ++
+ board/botblox/common/ngpixis.c               |  248 ++++
+ board/botblox/common/ngpixis.h               |   60 +
+ board/botblox/common/ns_access.c             |  241 ++++
+ board/botblox/common/p_corenet/Makefile      |    7 +
+ board/botblox/common/p_corenet/law.c         |   36 +
+ board/botblox/common/p_corenet/tlb.c         |  160 +++
+ board/botblox/common/pfuze.c                 |  173 +++
+ board/botblox/common/pfuze.h                 |   17 +
+ board/botblox/common/qixis.c                 |  388 +++++++
+ board/botblox/common/qixis.h                 |  190 ++++
+ board/botblox/common/qsfp_eeprom.c           |   90 ++
+ board/botblox/common/qsfp_eeprom.h           |   14 +
+ board/botblox/common/qspi_header             |  128 +++
+ board/botblox/common/recovery_keypad.c       |   60 +
+ board/botblox/common/recovery_keypad.h       |   13 +
+ board/botblox/common/sdhc_boot.c             |   79 ++
+ board/botblox/common/sgmii_riser.h           |   16 +
+ board/botblox/common/sleep.h                 |   20 +
+ board/botblox/common/spl.h                   |   12 +
+ board/botblox/common/sys_eeprom.c            |  649 +++++++++++
+ board/botblox/common/tcpc.c                  | 1069 ++++++++++++++++++
+ board/botblox/common/tcpc.h                  |  472 ++++++++
+ board/botblox/common/via.h                   |   18 +
+ board/botblox/common/vid.c                   |  796 +++++++++++++
+ board/botblox/common/vid.h                   |   75 ++
+ board/botblox/common/vsc3316_3308.h          |   23 +
+ board/botblox/rugged_som/Kconfig             |   18 +
+ board/botblox/rugged_som/MAINTAINERS         |    2 +
+ board/botblox/rugged_som/Makefile            |    4 +
+ board/botblox/rugged_som/imximage.cfg        |  196 ++++
+ board/botblox/rugged_som/imximage_lpddr2.cfg |  127 +++
+ board/botblox/rugged_som/plugin.S            |  259 +++++
+ board/botblox/rugged_som/rugged_som.c        |  446 ++++++++
+ configs/botblox_som_defconfig                |  108 ++
+ configs/botblox_som_emmc_defconfig           |  108 ++
+ drivers/net/ksz9477.c                        |  278 +++--
+ generated_defconfig                          |  112 ++
+ include/configs/rugged_som.h                 |  199 ++++
+ 67 files changed, 9920 insertions(+), 104 deletions(-)
+ create mode 100755 arch/arm/dts/imx6ull-botblox-som-emmc.dts
+ create mode 100755 arch/arm/dts/imx6ull-botblox-som.dts
  create mode 100644 board/botblox/common/Makefile
  create mode 100644 board/botblox/common/arm_sleep.c
  create mode 100644 board/botblox/common/cadmus.c
@@ -125,35 +127,36 @@ Subject: [PATCH] feat: board: switchbloxrugged ruggedsom support
  create mode 100644 board/botblox/common/vid.c
  create mode 100644 board/botblox/common/vid.h
  create mode 100644 board/botblox/common/vsc3316_3308.h
- create mode 100644 board/botblox/switchbloxrugged_som/Kconfig
- create mode 100644 board/botblox/switchbloxrugged_som/MAINTAINERS
- create mode 100644 board/botblox/switchbloxrugged_som/Makefile
- create mode 100644 board/botblox/switchbloxrugged_som/imximage.cfg
- create mode 100644 board/botblox/switchbloxrugged_som/imximage_lpddr2.cfg
- create mode 100644 board/botblox/switchbloxrugged_som/plugin.S
- create mode 100644 board/botblox/switchbloxrugged_som/switchbloxrugged_som.c
- create mode 100755 configs/botblox_swr_som_defconfig
- create mode 100755 configs/botblox_swr_som_emmc_defconfig
- create mode 100755 include/configs/switchbloxrugged_som.h
+ create mode 100644 board/botblox/rugged_som/Kconfig
+ create mode 100644 board/botblox/rugged_som/MAINTAINERS
+ create mode 100644 board/botblox/rugged_som/Makefile
+ create mode 100644 board/botblox/rugged_som/imximage.cfg
+ create mode 100644 board/botblox/rugged_som/imximage_lpddr2.cfg
+ create mode 100644 board/botblox/rugged_som/plugin.S
+ create mode 100644 board/botblox/rugged_som/rugged_som.c
+ create mode 100755 configs/botblox_som_defconfig
+ create mode 100755 configs/botblox_som_emmc_defconfig
+ create mode 100644 generated_defconfig
+ create mode 100755 include/configs/rugged_som.h
 
 diff --git a/arch/arm/dts/Makefile b/arch/arm/dts/Makefile
-index 737e959a6b5..d6754823f82 100644
+index 737e959a6b5..14a89bec7f1 100644
 --- a/arch/arm/dts/Makefile
 +++ b/arch/arm/dts/Makefile
 @@ -1031,6 +1031,8 @@ dtb-$(CONFIG_MX6UL) += \
  	imx6ull-kontron-bl.dtb
  
  dtb-$(CONFIG_MX6ULL) += \
-+	imx6ull-botblox-swr-som.dtb \
-+	imx6ull-botblox-swr-som-emmc.dtb \
++	imx6ull-botblox-som.dtb \
++	imx6ull-botblox-som-emmc.dtb \
  	imx6ull-14x14-evk.dtb \
  	imx6ull-14x14-evk-emmc.dtb \
  	imx6ull-14x14-evk-gpmi-weim.dtb \
-diff --git a/arch/arm/dts/imx6ull-botblox-swr-som-emmc.dts b/arch/arm/dts/imx6ull-botblox-swr-som-emmc.dts
+diff --git a/arch/arm/dts/imx6ull-botblox-som-emmc.dts b/arch/arm/dts/imx6ull-botblox-som-emmc.dts
 new file mode 100755
-index 00000000000..6b0a15d453c
+index 00000000000..5ef059873aa
 --- /dev/null
-+++ b/arch/arm/dts/imx6ull-botblox-swr-som-emmc.dts
++++ b/arch/arm/dts/imx6ull-botblox-som-emmc.dts
 @@ -0,0 +1,17 @@
 +// SPDX-License-Identifier: (GPL-2.0 OR MIT)
 +//
@@ -161,7 +164,7 @@ index 00000000000..6b0a15d453c
 +
 +/dts-v1/;
 +
-+#include "imx6ull-botblox-swr-som.dts"
++#include "imx6ull-botblox-som.dts"
 +
 +&usdhc2 {
 +	pinctrl-names = "default", "state_100mhz", "state_200mhz";
@@ -173,11 +176,11 @@ index 00000000000..6b0a15d453c
 +	status = "okay";
 +};
 \ No newline at end of file
-diff --git a/arch/arm/dts/imx6ull-botblox-swr-som.dts b/arch/arm/dts/imx6ull-botblox-swr-som.dts
+diff --git a/arch/arm/dts/imx6ull-botblox-som.dts b/arch/arm/dts/imx6ull-botblox-som.dts
 new file mode 100755
-index 00000000000..dc6fa4a27c6
+index 00000000000..6cc55148d60
 --- /dev/null
-+++ b/arch/arm/dts/imx6ull-botblox-swr-som.dts
++++ b/arch/arm/dts/imx6ull-botblox-som.dts
 @@ -0,0 +1,384 @@
 +// SPDX-License-Identifier: (GPL-2.0 OR MIT)
 +//
@@ -188,7 +191,7 @@ index 00000000000..dc6fa4a27c6
 +#include "imx6ull.dtsi"
 +
 +/ {
-+    model = "Freescale i.MX6 ULL BotBlox SwitchBlox Rugged Board";
++    model = "Freescale i.MX6 ULL BotBlox Rugged Board";
 +    compatible = "botblox,ruggedsom", "fsl,imx6ull";
 +
 +    chosen {
@@ -564,15 +567,15 @@ index 00000000000..dc6fa4a27c6
 +	};
 +};
 diff --git a/arch/arm/mach-imx/mx6/Kconfig b/arch/arm/mach-imx/mx6/Kconfig
-index 2a0b8db2cfd..290e923f92d 100644
+index 2a0b8db2cfd..e82b82a4ab0 100644
 --- a/arch/arm/mach-imx/mx6/Kconfig
 +++ b/arch/arm/mach-imx/mx6/Kconfig
 @@ -579,6 +579,17 @@ config TARGET_MX6ULL_14X14_EVK
  	select OF_SYSTEM_SETUP
  	imply CMD_DM
  
-+config TARGET_SWITCHBLOXRUGGED_SOM
-+	bool "Support SwitchBloxRugged SOM"
++config TARGET_RUGGED_SOM
++	bool "Support BotBlox Rugged SOM"
 +	depends on MX6ULL
 +	select BOARD_LATE_INIT
 +	select DM
@@ -589,7 +592,7 @@ index 2a0b8db2cfd..290e923f92d 100644
  source "board/freescale/mx6sxsabreauto/Kconfig"
  source "board/freescale/mx6ul_14x14_evk/Kconfig"
  source "board/freescale/mx6ullevk/Kconfig"
-+source "board/botblox/switchbloxrugged_som/Kconfig"
++source "board/botblox/rugged_som/Kconfig"
  source "board/bosch/acc/Kconfig"
  source "board/grinn/liteboard/Kconfig"
  source "board/phytec/pcm058/Kconfig"
@@ -8651,53 +8654,53 @@ index 00000000000..9725d6d9e39
 +void vsc_wp_config(unsigned int vsc_addr);
 +
 +#endif	/* __VSC_CROSSBAR_H_ */
-diff --git a/board/botblox/switchbloxrugged_som/Kconfig b/board/botblox/switchbloxrugged_som/Kconfig
+diff --git a/board/botblox/rugged_som/Kconfig b/board/botblox/rugged_som/Kconfig
 new file mode 100644
-index 00000000000..e9131eed726
+index 00000000000..708aa8c6dbb
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/Kconfig
++++ b/board/botblox/rugged_som/Kconfig
 @@ -0,0 +1,18 @@
-+if TARGET_SWITCHBLOXRUGGED_SOM
++if TARGET_RUGGED_SOM
 +
 +config SYS_BOARD
-+	default "switchbloxrugged_som"
++	default "rugged_som"
 +
 +config SYS_VENDOR
 +	default "botblox"
 +
 +config SYS_CONFIG_NAME
-+	default "switchbloxrugged_som"
++	default "rugged_som"
 +
 +config IMX_CONFIG
-+	default "board/botblox/switchbloxrugged_som/imximage.cfg"
++	default "board/botblox/rugged_som/imximage.cfg"
 +
 +config TEXT_BASE
 +	default 0x87800000
 +
 +endif
-diff --git a/board/botblox/switchbloxrugged_som/MAINTAINERS b/board/botblox/switchbloxrugged_som/MAINTAINERS
+diff --git a/board/botblox/rugged_som/MAINTAINERS b/board/botblox/rugged_som/MAINTAINERS
 new file mode 100644
-index 00000000000..c7eaf97a6c8
+index 00000000000..2781e860f0d
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/MAINTAINERS
++++ b/board/botblox/rugged_som/MAINTAINERS
 @@ -0,0 +1,2 @@
-+SWITCHBLOXRUGGED-RUGGEDSOM BOARD
-+M:	Aaron Elijah <aaron@botblox.org>
-diff --git a/board/botblox/switchbloxrugged_som/Makefile b/board/botblox/switchbloxrugged_som/Makefile
++RUGGEDSOM BOARD
++M:	Aaron Elijah <aaron@botblox.com>
+diff --git a/board/botblox/rugged_som/Makefile b/board/botblox/rugged_som/Makefile
 new file mode 100644
-index 00000000000..c02c24216eb
+index 00000000000..beeec046e77
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/Makefile
++++ b/board/botblox/rugged_som/Makefile
 @@ -0,0 +1,4 @@
 +# SPDX-License-Identifier: GPL-2.0+
 +# (C) Copyright 2015 Freescale Semiconductor, Inc.
 +
-+obj-y  := switchbloxrugged_som.o
-diff --git a/board/botblox/switchbloxrugged_som/imximage.cfg b/board/botblox/switchbloxrugged_som/imximage.cfg
++obj-y  := rugged_som.o
+diff --git a/board/botblox/rugged_som/imximage.cfg b/board/botblox/rugged_som/imximage.cfg
 new file mode 100644
-index 00000000000..1224dea93ab
+index 00000000000..bf69f62236f
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/imximage.cfg
++++ b/board/botblox/rugged_som/imximage.cfg
 @@ -0,0 +1,196 @@
 +/*
 + * Copyright (C) 2015 Freescale Semiconductor, Inc.
@@ -8732,7 +8735,7 @@ index 00000000000..1224dea93ab
 +
 +#ifdef CONFIG_USE_IMXIMG_PLUGIN
 +/*PLUGIN    plugin-binary-file    IRAM_FREE_START_ADDR*/
-+PLUGIN	board/botblox/switchbloxrugged_som/plugin.bin 0x00907000
++PLUGIN	board/botblox/rugged_som/plugin.bin 0x00907000
 +#else
 +
 +#ifdef CONFIG_IMX_HAB
@@ -8895,11 +8898,11 @@ index 00000000000..1224dea93ab
 +DATA 4 0x021B001C 0x00000000
 +#endif
 +#endif
-diff --git a/board/botblox/switchbloxrugged_som/imximage_lpddr2.cfg b/board/botblox/switchbloxrugged_som/imximage_lpddr2.cfg
+diff --git a/board/botblox/rugged_som/imximage_lpddr2.cfg b/board/botblox/rugged_som/imximage_lpddr2.cfg
 new file mode 100644
-index 00000000000..c45eb0ec7b9
+index 00000000000..d6408a61ef4
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/imximage_lpddr2.cfg
++++ b/board/botblox/rugged_som/imximage_lpddr2.cfg
 @@ -0,0 +1,127 @@
 +/*
 + * Copyright (C) 2015 Freescale Semiconductor, Inc.
@@ -8934,7 +8937,7 @@ index 00000000000..c45eb0ec7b9
 +
 +#ifdef CONFIG_USE_IMXIMG_PLUGIN
 +/*PLUGIN    plugin-binary-file    IRAM_FREE_START_ADDR*/
-+PLUGIN	board/botblox/switchbloxrugged_som/plugin.bin 0x00907000
++PLUGIN	board/botblox/rugged_som/plugin.bin 0x00907000
 +#else
 +
 +#ifdef CONFIG_IMX_HAB
@@ -9028,11 +9031,11 @@ index 00000000000..c45eb0ec7b9
 +DATA 4 0x021B0404 0x00011006
 +DATA 4 0x021B001C 0x00000000
 +#endif
-diff --git a/board/botblox/switchbloxrugged_som/plugin.S b/board/botblox/switchbloxrugged_som/plugin.S
+diff --git a/board/botblox/rugged_som/plugin.S b/board/botblox/rugged_som/plugin.S
 new file mode 100644
 index 00000000000..7d686c720e6
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/plugin.S
++++ b/board/botblox/rugged_som/plugin.S
 @@ -0,0 +1,259 @@
 +/* SPDX-License-Identifier: GPL-2.0+ */
 +/*
@@ -9293,12 +9296,12 @@ index 00000000000..7d686c720e6
 +
 +/* include the common plugin code here */
 +#include <asm/arch/mx6_plugin.S>
-diff --git a/board/botblox/switchbloxrugged_som/switchbloxrugged_som.c b/board/botblox/switchbloxrugged_som/switchbloxrugged_som.c
+diff --git a/board/botblox/rugged_som/rugged_som.c b/board/botblox/rugged_som/rugged_som.c
 new file mode 100644
-index 00000000000..8105bf9040b
+index 00000000000..b8083545e44
 --- /dev/null
-+++ b/board/botblox/switchbloxrugged_som/switchbloxrugged_som.c
-@@ -0,0 +1,362 @@
++++ b/board/botblox/rugged_som/rugged_som.c
+@@ -0,0 +1,446 @@
 +// SPDX-License-Identifier: GPL-2.0+
 +/*
 + * Copyright (C) 2016 Freescale Semiconductor, Inc.
@@ -9329,6 +9332,8 @@ index 00000000000..8105bf9040b
 +#include <miiphy.h>
 +#include <power/pmic.h>
 +#include <power/pfuze3000_pmic.h>
++#include <log.h>
++#include <net/dsa.h>
 +#include "../common/pfuze.h"
 +
 +DECLARE_GLOBAL_DATA_PTR;
@@ -9577,6 +9582,7 @@ index 00000000000..8105bf9040b
 +
 +int board_early_init_f(void)
 +{
++	mdelay(20);   /* 20 ms needed for all peripeherals to be ready*/ 
 +	return 0;
 +}
 +
@@ -9610,8 +9616,63 @@ index 00000000000..8105bf9040b
 +};
 +#endif
 +
++static int ruggedsom_disable_switch_ports(struct udevice *dev)
++{
++	int port;
++	struct dsa_ops *ops;
++	struct dsa_pdata *pdata;
++	
++	log_notice("Disabling switch ports: dev=%p\n", dev);
++	if (!dev) {
++		log_err("Cannot disable switch ports: dev is NULL\n");
++		return -ENODEV;
++	}
++
++	if (!dev->name) {
++		log_err("Cannot disable switch ports: dev=%p has a NULL name\n", dev);
++		return -ENODEV;
++	}
++
++	if (!dev->driver || !dev->driver->ops) {
++		log_err("Cannot disable switch ports: dev=%p (%s) has no driver ops\n",
++			dev, dev->name);
++		return -ENOSYS;
++	}
++
++	ops = dsa_get_ops(dev);
++
++	if (!ops->port_disable) {
++		log_err("Cannot disable switch ports: dev=%p (%s) has no port_disable op\n",
++			dev, dev->name);
++		return -ENOSYS;
++	}
++
++	pdata = dev_get_uclass_plat(dev);
++	if (!pdata) {
++		log_err("Cannot disable switch ports: dev=%p (%s) has no DSA platform data\n", dev, dev->name);
++		return -ENODEV;
++	}
++
++	if (pdata->num_ports <= 0 || pdata->num_ports > DSA_MAX_PORTS) {
++		log_err("Cannot disable switch ports: dev=%p (%s) has invalid port count %d\n", dev, dev->name, pdata->num_ports);
++		return -EINVAL;
++	}
++
++	for (port = 0; port < pdata->num_ports; port++) {
++		log_notice("Disabling port %d on switch dev=%p (%s)\n", port, dev, dev->name);
++		ops->port_disable(dev, port, NULL);
++	}
++	log_notice("Issued disable requests for %d ports on dev=%p (%s)\n", pdata->num_ports, dev, dev->name);
++
++	return 0;
++}
++
++
 +int board_late_init(void)
 +{
++	int ret;
++	struct udevice *dev = NULL;
++
 +#ifdef CONFIG_CMD_BMODE
 +	add_board_boot_modes(board_boot_modes);
 +#endif
@@ -9622,8 +9683,8 @@ index 00000000000..8105bf9040b
 +#endif
 +
 +#ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
-+	env_set("board_name", "SwitchBloxRugged_SOM");
-+	env_set("board_rev", "v1.0");
++	env_set("board_name", "Rugged_SOM");
++	env_set("board_rev", "B");
 +
 +	// if (is_mx6ul_9x9_evk())
 +	// 	env_set("board_rev", "9X9");
@@ -9639,6 +9700,32 @@ index 00000000000..8105bf9040b
 +
 +	set_wdog_reset((struct wdog_regs *)WDOG1_BASE_ADDR);
 +
++	/* Disabled switch ports on SwitchBlox Rugged */
++	log_notice("Looking up DSA switch: dev=%p\n", dev);
++	ret = uclass_first_device_err(UCLASS_DSA, &dev);
++
++	log_notice("DSA switch lookup result: ret=%d dev=%p\n", ret, dev);
++	if (ret) {
++		log_err("Failed to get DSA switch: ret=%d dev=%p\n", ret, dev);
++		return ret;
++	}
++	if (!dev) {
++		log_err("DSA switch lookup succeeded with a NULL dev\n");
++		return -ENODEV;
++	}
++	if (!dev->name) {
++		log_err("DSA switch dev=%p has a NULL name\n", dev);
++		return -ENODEV;
++	}
++	log_notice("DSA switch: dev=%p name=%s\n", dev, dev->name);
++
++	ret = ruggedsom_disable_switch_ports(dev);
++	if (ret) {
++		log_err("Failed to disable DSA switch: ret=%d dev=%p name=%s\n", ret, dev, dev->name);
++		return ret;
++	}
++	log_notice("Disabled ports on switch: dev=%p name=%s\n", dev, dev->name);
++
 +	return 0;
 +}
 +
@@ -9650,7 +9737,7 @@ index 00000000000..8105bf9040b
 +	// 	puts("Board: MX6ULZ 14x14 EVK\n");
 +	// else
 +	// 	puts("Board: MX6ULL 14x14 EVK\n");
-+	puts("Board: SwitchBloxRugged Rugged SOM");
++	puts("Board: BotBlox Rugged SOM\n");
 +
 +	return 0;
 +}
@@ -9661,11 +9748,11 @@ index 00000000000..8105bf9040b
 +	enable_lcdif_clock(LCDIF1_BASE_ADDR, 0);
 +#endif
 +}
-diff --git a/configs/botblox_swr_som_defconfig b/configs/botblox_swr_som_defconfig
+diff --git a/configs/botblox_som_defconfig b/configs/botblox_som_defconfig
 new file mode 100755
-index 00000000000..fcc0b118cd3
+index 00000000000..5573fd22fb7
 --- /dev/null
-+++ b/configs/botblox_swr_som_defconfig
++++ b/configs/botblox_som_defconfig
 @@ -0,0 +1,108 @@
 +CONFIG_ARM=y
 +CONFIG_ARCH_MX6=y
@@ -9676,9 +9763,9 @@ index 00000000000..fcc0b118cd3
 +CONFIG_ENV_OFFSET=0xE0000
 +CONFIG_MX6ULL=y
 +# CONFIG_LDO_BYPASS_CHECK is not set
-+CONFIG_TARGET_SWITCHBLOXRUGGED_SOM=y
++CONFIG_TARGET_RUGGED_SOM=y
 +CONFIG_DM_GPIO=y
-+CONFIG_DEFAULT_DEVICE_TREE="imx6ull-botblox-swr-som"
++CONFIG_DEFAULT_DEVICE_TREE="imx6ull-botblox-som"
 +CONFIG_SYS_MEMTEST_START=0x80000000
 +CONFIG_SYS_MEMTEST_END=0x88000000
 +CONFIG_SUPPORT_RAW_INITRD=y
@@ -9775,11 +9862,11 @@ index 00000000000..fcc0b118cd3
 +CONFIG_USB_GADGET_VENDOR_NUM=0x1fc9
 +CONFIG_USB_GADGET_PRODUCT_NUM=0x0152
 +CONFIG_CI_UDC=y
-diff --git a/configs/botblox_swr_som_emmc_defconfig b/configs/botblox_swr_som_emmc_defconfig
+diff --git a/configs/botblox_som_emmc_defconfig b/configs/botblox_som_emmc_defconfig
 new file mode 100755
-index 00000000000..13fdf3d16cb
+index 00000000000..f3f758ad756
 --- /dev/null
-+++ b/configs/botblox_swr_som_emmc_defconfig
++++ b/configs/botblox_som_emmc_defconfig
 @@ -0,0 +1,108 @@
 +CONFIG_ARM=y
 +CONFIG_ARCH_MX6=y
@@ -9790,9 +9877,9 @@ index 00000000000..13fdf3d16cb
 +CONFIG_ENV_OFFSET=0xE0000
 +CONFIG_MX6ULL=y
 +# CONFIG_LDO_BYPASS_CHECK is not set
-+CONFIG_TARGET_SWITCHBLOXRUGGED_SOM=y
++CONFIG_TARGET_RUGGED_SOM=y
 +CONFIG_DM_GPIO=y
-+CONFIG_DEFAULT_DEVICE_TREE="imx6ull-botblox-swr-som-emmc"
++CONFIG_DEFAULT_DEVICE_TREE="imx6ull-botblox-som-emmc"
 +CONFIG_SYS_MEMTEST_START=0x80000000
 +CONFIG_SYS_MEMTEST_END=0x88000000
 +CONFIG_SUPPORT_RAW_INITRD=y
@@ -9890,7 +9977,7 @@ index 00000000000..13fdf3d16cb
 +CONFIG_USB_GADGET_PRODUCT_NUM=0x0152
 +CONFIG_CI_UDC=y
 diff --git a/drivers/net/ksz9477.c b/drivers/net/ksz9477.c
-index 43baa699619..329724c95f7 100644
+index 43baa699619..18f83589cec 100644
 --- a/drivers/net/ksz9477.c
 +++ b/drivers/net/ksz9477.c
 @@ -17,64 +17,65 @@
@@ -10007,7 +10094,7 @@ index 43baa699619..329724c95f7 100644
  {
  	ksz_pwrite16(dev, port, REG_PORT_PHY_MMD_SETUP, MMD_SETUP(PORT_MMD_OP_INDEX, addr));
  	ksz_pwrite16(dev, port, REG_PORT_PHY_MMD_INDEX_DATA, reg);
-@@ -184,11 +185,20 @@ static void ksz_port_mmd_write(struct udevice *dev, int port, u8 addr, u16 reg,
+@@ -184,12 +185,24 @@ static void ksz_port_mmd_write(struct udevice *dev, int port, u8 addr, u16 reg,
  
  /* Apply PHY settings to address errata listed in KSZ9477, KSZ9897, KSZ9896, KSZ9567
   * Silicon Errata and Data Sheet Clarification documents
@@ -10021,14 +10108,35 @@ index 43baa699619..329724c95f7 100644
   */
  static void ksz_phy_errata_setup(struct udevice *dev, int port)
  {
- 	dev_dbg(dev, "%s P%d\n", __func__, port + 1);
- 
-+	ksz_pwrite16(dev, port, 0x0100, BMCR_SPEED100 | BMCR_FULLDPLX);
+-	dev_dbg(dev, "%s P%d\n", __func__, port + 1);
++	dev_info(dev, "%s P%d\n", __func__, port + 1);
 +
++	/* Disable auto-negotiation */
++	dev_dbg(dev, "Disabling auto-negotiation on port %d for errata fixes\n", port + 1);
++	ksz_pwrite16(dev, port, 0x0100, BMCR_SPEED100 | BMCR_FULLDPLX);
+ 
  	/* Register settings are needed to improve PHY receive performance */
++	dev_dbg(dev, "Register settings are needed to improve PHY receive performance to port %d\n", port + 1);
  	ksz_port_mmd_write(dev, port, 0x01, 0x6f, 0xdd0b);
  	ksz_port_mmd_write(dev, port, 0x01, 0x8f, 0x6032);
-@@ -218,14 +228,21 @@ static void ksz_phy_errata_setup(struct udevice *dev, int port)
+ 	ksz_port_mmd_write(dev, port, 0x01, 0x9d, 0x248c);
+@@ -199,12 +212,15 @@ static void ksz_phy_errata_setup(struct udevice *dev, int port)
+ 	ksz_port_mmd_write(dev, port, 0x1c, 0x08, 0x2001);
+ 
+ 	/* Transmit waveform amplitude can be improved (1000BASE-T, 100BASE-TX, 10BASE-Te) */
++	dev_dbg(dev, "Improving transmit waveform amplitude on port %d\n", port + 1);
+ 	ksz_port_mmd_write(dev, port, 0x1c, 0x04, 0x00d0);
+ 
+ 	/* Energy Efficient Ethernet (EEE) feature select must be manually disabled */
++	dev_dbg(dev, "Disabling Energy Efficient Ethernet (EEE) feature select on port %d\n", port + 1);
+ 	ksz_port_mmd_write(dev, port, 0x07, 0x3c, 0x0000);
+ 
+ 	/* Register settings are required to meet data sheet supply current specifications */
++	dev_dbg(dev, "Register settings are required to meet data sheet supply current specifications on port %d\n", port + 1);
+ 	ksz_port_mmd_write(dev, port, 0x1c, 0x13, 0x6eff);
+ 	ksz_port_mmd_write(dev, port, 0x1c, 0x14, 0xe6ff);
+ 	ksz_port_mmd_write(dev, port, 0x1c, 0x15, 0x6eff);
+@@ -218,14 +234,21 @@ static void ksz_phy_errata_setup(struct udevice *dev, int port)
  	ksz_port_mmd_write(dev, port, 0x1c, 0x1d, 0xe7ff);
  	ksz_port_mmd_write(dev, port, 0x1c, 0x1e, 0xefff);
  	ksz_port_mmd_write(dev, port, 0x1c, 0x20, 0xeeee);
@@ -10052,7 +10160,7 @@ index 43baa699619..329724c95f7 100644
  	struct ksz_dsa_priv *ksz;
  };
  
-@@ -237,7 +254,7 @@ static int dm_ksz_mdio_read(struct udevice *dev, int addr, int devad, int reg)
+@@ -237,7 +260,7 @@ static int dm_ksz_mdio_read(struct udevice *dev, int addr, int devad, int reg)
  
  	ksz_pread16(ksz->dev, addr, 0x100 + (reg << 1), &val);
  	dev_dbg(ksz->dev, "%s P%d reg=0x%04x:0x%04x<<0x%04x\n", __func__,
@@ -10061,7 +10169,7 @@ index 43baa699619..329724c95f7 100644
  
  	return val;
  };
-@@ -248,7 +265,7 @@ static int dm_ksz_mdio_write(struct udevice *dev, int addr, int devad, int reg,
+@@ -248,7 +271,7 @@ static int dm_ksz_mdio_write(struct udevice *dev, int addr, int devad, int reg,
  	struct ksz_dsa_priv *ksz = priv->ksz;
  
  	dev_dbg(ksz->dev, "%s P%d reg=0x%04x:%04x>>0x%04x\n",
@@ -10070,7 +10178,7 @@ index 43baa699619..329724c95f7 100644
  	ksz_pwrite16(ksz->dev, addr, 0x100 + (reg << 1), val);
  
  	return 0;
-@@ -282,29 +299,31 @@ static int ksz_mdio_probe(struct udevice *dev)
+@@ -282,29 +305,31 @@ static int ksz_mdio_probe(struct udevice *dev)
  }
  
  static const struct udevice_id ksz_mdio_ids[] = {
@@ -10115,7 +10223,7 @@ index 43baa699619..329724c95f7 100644
  		if (gbit)
  			*data |= PORT_MII_1000MBIT_S1;
  		else
-@@ -316,8 +335,10 @@ static void ksz9477_set_xmii(struct ksz_dsa_priv *priv, int mode, u8 *data)
+@@ -316,8 +341,10 @@ static void ksz9477_set_xmii(struct ksz_dsa_priv *priv, int mode, u8 *data)
  {
  	u8 xmii;
  
@@ -10128,7 +10236,7 @@ index 43baa699619..329724c95f7 100644
  		case 0:
  			xmii = PORT_MII_SEL;
  			break;
-@@ -331,8 +352,11 @@ static void ksz9477_set_xmii(struct ksz_dsa_priv *priv, int mode, u8 *data)
+@@ -331,8 +358,11 @@ static void ksz9477_set_xmii(struct ksz_dsa_priv *priv, int mode, u8 *data)
  			xmii = PORT_RGMII_SEL;
  			break;
  		}
@@ -10142,7 +10250,7 @@ index 43baa699619..329724c95f7 100644
  		case 0:
  			xmii = PORT_MII_SEL_S1;
  			break;
-@@ -351,26 +375,30 @@ static void ksz9477_set_xmii(struct ksz_dsa_priv *priv, int mode, u8 *data)
+@@ -351,26 +381,30 @@ static void ksz9477_set_xmii(struct ksz_dsa_priv *priv, int mode, u8 *data)
  	*data |= xmii;
  }
  
@@ -10180,7 +10288,7 @@ index 43baa699619..329724c95f7 100644
  		case PHY_INTERFACE_MODE_MII:
  			ksz9477_set_xmii(priv, 0, &data8);
  			ksz9477_set_gbit(priv, false, &data8);
-@@ -378,6 +406,10 @@ static int ksz_port_setup(struct udevice *dev, int port,
+@@ -378,6 +412,10 @@ static int ksz_port_setup(struct udevice *dev, int port,
  		case PHY_INTERFACE_MODE_RMII:
  			ksz9477_set_xmii(priv, 1, &data8);
  			ksz9477_set_gbit(priv, false, &data8);
@@ -10191,7 +10299,7 @@ index 43baa699619..329724c95f7 100644
  			break;
  		case PHY_INTERFACE_MODE_GMII:
  			ksz9477_set_xmii(priv, 2, &data8);
-@@ -389,10 +421,10 @@ static int ksz_port_setup(struct udevice *dev, int port,
+@@ -389,10 +427,10 @@ static int ksz_port_setup(struct udevice *dev, int port,
  			data8 &= ~PORT_RGMII_ID_IG_ENABLE;
  			data8 &= ~PORT_RGMII_ID_EG_ENABLE;
  			if (interface == PHY_INTERFACE_MODE_RGMII_ID ||
@@ -10204,7 +10312,7 @@ index 43baa699619..329724c95f7 100644
  				data8 |= PORT_RGMII_ID_EG_ENABLE;
  			if (priv->features & IS_9893)
  				data8 &= ~PORT_MII_MAC_MODE;
-@@ -404,17 +436,6 @@ static int ksz_port_setup(struct udevice *dev, int port,
+@@ -404,17 +442,6 @@ static int ksz_port_setup(struct udevice *dev, int port,
  	return 0;
  }
  
@@ -10222,7 +10330,7 @@ index 43baa699619..329724c95f7 100644
  static int ksz_port_enable(struct udevice *dev, int port, struct phy_device *phy)
  {
  	struct dsa_pdata *pdata = dev_get_uclass_plat(dev);
-@@ -423,11 +444,12 @@ static int ksz_port_enable(struct udevice *dev, int port, struct phy_device *phy
+@@ -423,11 +450,12 @@ static int ksz_port_enable(struct udevice *dev, int port, struct phy_device *phy
  	int ret;
  
  	dev_dbg(dev, "%s P%d 0x%x %s\n", __func__, port + 1, phy->phy_id,
@@ -10238,7 +10346,7 @@ index 43baa699619..329724c95f7 100644
  		dev_err(dev, "port setup failed: %d\n", ret);
  		return ret;
  	}
-@@ -450,6 +472,28 @@ static int ksz_port_enable(struct udevice *dev, int port, struct phy_device *phy
+@@ -450,6 +478,28 @@ static int ksz_port_enable(struct udevice *dev, int port, struct phy_device *phy
  	return phy_startup(phy);
  }
  
@@ -10267,7 +10375,7 @@ index 43baa699619..329724c95f7 100644
  static void ksz_port_disable(struct udevice *dev, int port, struct phy_device *phy)
  {
  	struct dsa_pdata *pdata = dev_get_uclass_plat(dev);
-@@ -487,14 +531,16 @@ static int ksz_probe_mdio(struct udevice *dev)
+@@ -487,14 +537,16 @@ static int ksz_probe_mdio(struct udevice *dev)
  	int ret;
  
  	mdios = dev_read_subnode(dev, "mdios");
@@ -10288,7 +10396,7 @@ index 43baa699619..329724c95f7 100644
  			if (ret)
  				dev_err(dev, "failed to probe %s: %d\n", name, ret);
  		}
-@@ -517,7 +563,8 @@ static int ksz_i2c_probe(struct udevice *dev)
+@@ -517,7 +569,8 @@ static int ksz_i2c_probe(struct udevice *dev)
  	dev_set_parent_priv(dev, priv);
  
  	ret = i2c_set_chip_offset_len(dev, 2);
@@ -10298,7 +10406,17 @@ index 43baa699619..329724c95f7 100644
  		printf("i2c_set_chip_offset_len failed: %d\n", ret);
  		return ret;
  	}
-@@ -536,7 +583,8 @@ static int ksz_i2c_probe(struct udevice *dev)
+@@ -530,13 +583,18 @@ static int ksz_i2c_probe(struct udevice *dev)
+ 	data8 |= SW_RESET;
+ 	ksz_write8(priv->dev, REG_SW_OPERATION, data8);
+ 
++	int delay_dur = 200;
++	dev_info(dev, "%s: reset chip, delay %dms\n", __func__, delay_dur);
++	mdelay(delay_dur);   /* wait for chip reset */
++
+ 	/* read chip id */
+ 	ret = ksz_read32(dev, REG_CHIP_ID0__1, &id);
+ 	if (ret)
  		return ret;
  	id = __swab32(id);
  	dev_dbg(dev, "%s id=0x%08x\n", __func__, id);
@@ -10308,7 +10426,7 @@ index 43baa699619..329724c95f7 100644
  	case 0x00947700:
  		puts("KSZ9477S: ");
  		break;
-@@ -549,6 +597,9 @@ static int ksz_i2c_probe(struct udevice *dev)
+@@ -549,6 +607,9 @@ static int ksz_i2c_probe(struct udevice *dev)
  	case 0x00989300:
  		puts("KSZ9893R: ");
  		break;
@@ -10318,27 +10436,26 @@ index 43baa699619..329724c95f7 100644
  	default:
  		dev_err(dev, "invalid chip id: 0x%08x\n", id);
  		return -EINVAL;
-@@ -564,28 +615,35 @@ static int ksz_i2c_probe(struct udevice *dev)
+@@ -564,28 +625,37 @@ static int ksz_i2c_probe(struct udevice *dev)
  		return ret;
  
  	/* disable ports by default */
 -	for (i = 0; i < pdata->num_ports; i++) {
--		ksz_pread8(priv->dev, i, REG_PORT_MSTP_STATE, &data8);
--		data8 &= ~(PORT_TX_ENABLE | PORT_RX_ENABLE | PORT_LEARN_DISABLE);
--		ksz_pwrite8(priv->dev, i, REG_PORT_MSTP_STATE, data8);
-+	// for (i = 0; i < pdata->num_ports; i++)
-+	// {
-+	// 	ksz_pread8(priv->dev, i, REG_PORT_MSTP_STATE, &data8);
-+	// 	data8 &= ~(PORT_TX_ENABLE | PORT_RX_ENABLE | PORT_LEARN_DISABLE);
-+	// 	ksz_pwrite8(priv->dev, i, REG_PORT_MSTP_STATE, data8);
-+	// }
-+
++	for (i = 0; i < pdata->num_ports; i++)
++	{
+ 		ksz_pread8(priv->dev, i, REG_PORT_MSTP_STATE, &data8);
+ 		data8 &= ~(PORT_TX_ENABLE | PORT_RX_ENABLE | PORT_LEARN_DISABLE);
+ 		ksz_pwrite8(priv->dev, i, REG_PORT_MSTP_STATE, data8);
+ 	}
+ 
 +	/* Apply PHY errata by default */
 +	for (i = 0; i < pdata->num_ports; i++) 
 +	{
++		if (i == pdata->cpu_port)
++			continue;
 +		ksz_phy_errata_setup(priv->dev, i);
- 	}
- 
++	}
++
  	return 0;
  };
  
@@ -10370,20 +10487,138 @@ index 43baa699619..329724c95f7 100644
 +	.ops = &ksz_dsa_ops,
 +	.priv_auto = sizeof(struct ksz_dsa_priv),
  };
-diff --git a/include/configs/switchbloxrugged_som.h b/include/configs/switchbloxrugged_som.h
-new file mode 100755
-index 00000000000..b706dce874e
+diff --git a/generated_defconfig b/generated_defconfig
+new file mode 100644
+index 00000000000..34005998a09
 --- /dev/null
-+++ b/include/configs/switchbloxrugged_som.h
-@@ -0,0 +1,191 @@
++++ b/generated_defconfig
+@@ -0,0 +1,112 @@
++# 0 "./arch/../configs/botblox_swr_som_emmc_defconfig"
++# 0 "<built-in>"
++# 0 "<command-line>"
++# 1 "./arch/../configs/botblox_swr_som_emmc_defconfig"
++CONFIG_ARM=y
++CONFIG_ARCH_MX6=y
++CONFIG_SYS_MALLOC_LEN=0x1000000
++CONFIG_NR_DRAM_BANKS=1
++CONFIG_SF_DEFAULT_SPEED=40000000
++CONFIG_ENV_SIZE=0x2000
++CONFIG_ENV_OFFSET=0xE0000
++CONFIG_MX6ULL=y
++# CONFIG_LDO_BYPASS_CHECK is not set
++CONFIG_TARGET_RUGGED_SOM=y
++CONFIG_DM_GPIO=y
++CONFIG_DEFAULT_DEVICE_TREE="imx6ull-botblox-som-emmc"
++CONFIG_SYS_MEMTEST_START=0x80000000
++CONFIG_SYS_MEMTEST_END=0x88000000
++CONFIG_SUPPORT_RAW_INITRD=y
++CONFIG_BOOTDELAY=3
++CONFIG_USE_BOOTCOMMAND=y
++CONFIG_BOOTCOMMAND="run findfdt;mmc dev ${mmcdev};mmc dev ${mmcdev}; if mmc rescan; then if run loadbootscript; then run bootscript; else if run loadimage; then run mmcboot; else run netboot; fi; fi; else run netboot; fi"
++CONFIG_SYS_PBSIZE=532
++CONFIG_ARCH_MISC_INIT=y
++CONFIG_BOARD_EARLY_INIT_F=y
++CONFIG_HUSH_PARSER=y
++CONFIG_SYS_MAXARGS=32
++CONFIG_CMD_BOOTZ=y
++CONFIG_CMD_NVEDIT_EFI=y
++CONFIG_CMD_NVEDIT_INFO=y
++CONFIG_CRC32_VERIFY=y
++CONFIG_CMD_MEMINFO=y
++CONFIG_CMD_MEMTEST=y
++CONFIG_CMD_UNZIP=y
++CONFIG_CMD_ZIP=y
++CONFIG_CMD_GPIO=y
++CONFIG_CMD_I2C=y
++CONFIG_CMD_LSBLK=y
++CONFIG_CMD_MBR=y
++CONFIG_CMD_MMC=y
++CONFIG_CMD_PART=y
++CONFIG_CMD_USB=y
++CONFIG_CMD_USB_MASS_STORAGE=y
++CONFIG_CMD_DHCP=y
++CONFIG_CMD_PING=y
++CONFIG_CMD_ETHSW=y
++CONFIG_CMD_CACHE=y
++CONFIG_CMD_RNG=y
++CONFIG_CMD_EXT2=y
++CONFIG_CMD_EXT4=y
++CONFIG_CMD_EXT4_WRITE=y
++CONFIG_CMD_FAT=y
++CONFIG_CMD_SQUASHFS=y
++CONFIG_CMD_FS_GENERIC=y
++CONFIG_CMD_DIAG=y
++CONFIG_CMD_EVENT=y
++CONFIG_CMD_LOG=y
++CONFIG_OF_CONTROL=y
++CONFIG_ENV_OVERWRITE=y
++CONFIG_ENV_IS_IN_MMC=y
++CONFIG_SYS_RELOC_GD_ENV_ADDR=y
++CONFIG_SYS_MMC_ENV_DEV=1
++CONFIG_USE_ETHPRIME=y
++CONFIG_ETHPRIME="eth1"
++CONFIG_NET_RANDOM_ETHADDR=y
++CONFIG_BOUNCE_BUFFER=y
++CONFIG_FSL_DCP_RNG=y
++CONFIG_USB_FUNCTION_FASTBOOT=y
++CONFIG_FASTBOOT_BUF_ADDR=0x83800000
++CONFIG_FASTBOOT_BUF_SIZE=0x40000000
++CONFIG_FASTBOOT_FLASH=y
++CONFIG_DM_74X164=y
++CONFIG_DM_I2C=y
++CONFIG_SYS_I2C_MXC=y
++CONFIG_SUPPORT_EMMC_BOOT=y
++CONFIG_FSL_USDHC=y
++CONFIG_MTD=y
++CONFIG_DM_SPI_FLASH=y
++CONFIG_SPI_FLASH_STMICRO=y
++CONFIG_PHYLIB=y
++CONFIG_PHY_MICREL=y
++CONFIG_PHY_MICREL_KSZ8XXX=y
++CONFIG_PHY_FIXED=y
++CONFIG_DM_MDIO=y
++CONFIG_DM_DSA=y
++CONFIG_DM_ETH_PHY=y
++CONFIG_FEC_MXC=y
++CONFIG_KSZ9477=y
++CONFIG_MII=y
++CONFIG_RMII=y
++CONFIG_PINCTRL=y
++CONFIG_PINCTRL_IMX6=y
++CONFIG_DM_REGULATOR=y
++CONFIG_DM_REGULATOR_FIXED=y
++CONFIG_DM_REGULATOR_GPIO=y
++CONFIG_DM_RNG=y
++CONFIG_DM_SERIAL=y
++CONFIG_MXC_UART=y
++CONFIG_SPI=y
++CONFIG_DM_SPI=y
++CONFIG_FSL_QSPI=y
++CONFIG_SOFT_SPI=y
++CONFIG_IMX_THERMAL=y
++CONFIG_USB=y
++CONFIG_USB_STORAGE=y
++CONFIG_USB_HOST_ETHER=y
++CONFIG_USB_ETHER_ASIX=y
++CONFIG_USB_GADGET=y
++CONFIG_USB_GADGET_MANUFACTURER="BotBlox"
++CONFIG_USB_GADGET_VENDOR_NUM=0x1fc9
++CONFIG_USB_GADGET_PRODUCT_NUM=0x0152
++CONFIG_CI_UDC=y
+diff --git a/include/configs/rugged_som.h b/include/configs/rugged_som.h
+new file mode 100755
+index 00000000000..ba835ba694e
+--- /dev/null
++++ b/include/configs/rugged_som.h
+@@ -0,0 +1,199 @@
 +/*
 + * Copyright (C) 2023 BotBlox, Ltd.
 + * Copyright 2023 BotBlox
 + *
-+ * Configuration settings for the BotBlox SwitchBlox Rugged SOM board.
++ * Configuration settings for the BotBlox Rugged SOM board.
 + */
-+#ifndef __SWITCHBLOXRUGGED_SOM_CONFIG_H
-+#define __SWITCHBLOXRUGGED_SOM_CONFIG_H
++#ifndef __RUGGED_SOM_CONFIG_H
++#define __RUGGED_SOM_CONFIG_H
 +
 +#include <asm/arch/imx-regs.h>
 +#include <linux/sizes.h>
@@ -10394,7 +10629,7 @@ index 00000000000..b706dce874e
 +
 +// #define is_mx6ul_9x9_evk() IS_ENABLED(CONFIG_TARGET_MX6UL_9X9_EVK)
 +
-+#ifdef CONFIG_TARGET_SWITCHBLOXRUGGED_SOM
++#ifdef CONFIG_TARGET_RUGGED_SOM
 +#define BOOTARGS_CMA_SIZE "cma=96M "
 +#else
 +#define BOOTARGS_CMA_SIZE ""
@@ -10420,6 +10655,13 @@ index 00000000000..b706dce874e
 +#else
 +#define MFG_NAND_PARTITION ""
 +#endif
++
++/* We don't want to use the inbuilt device driver for this as it is not necessary to configure PHY devices for the integrated ports on the switch 
++   Instead, we can write any configuration we want here and disable the KSZ9477/KSZ8567 driver in config
++#define CFG_KSZ8567_I2C_SETTINGS \
++    "i2c_prepare=i2c dev 0\0" \
++    "ksz8567_i2c_addr=0x5f\0" \
++    "ksz_check=i2c probe ${ksz8567_i2c_addr}\0" \ */
 +
 +#define CFG_MFG_ENV_SETTINGS       \
 +    CFG_MFG_ENV_SETTINGS_DEFAULT   \
@@ -10461,12 +10703,13 @@ index 00000000000..b706dce874e
 +    "console=ttymxc0\0"                                                                                                      \
 +    "fdt_high=0xffffffff\0"                                                                                                  \
 +    "initrd_high=0xffffffff\0"                                                                                               \
-+    "fdt_file=imx6ull-botblox-swr-som.dtb\0"                                                                                 \
++    "fdt_file=imx6ull-botblox-som.dtb\0"                                                                                 \
 +    "fdt_addr=0x83000000\0"                                                                                                  \
 +    "tee_addr=0x84000000\0"                                                                                                  \
-+    "tee_file=uTee-6ullevk\0"                                                                                                 \
++    "tee_file=uTee-6ullevk\0"                                                                                                \
 +    "boot_fdt=try\0"                                                                                                         \
 +    "ip_dyn=yes\0"                                                                                                           \
++    "ipaddr=192.168.2.1\0"                                                                                                   \
 +    "splashimage=0x8c000000\0"                                                                                               \
 +    "mmcdev="__stringify(CONFIG_SYS_MMC_ENV_DEV) "\0"                                                                        \
 +                                                 "mmcpart=1\0"                                                               \
@@ -10475,12 +10718,12 @@ index 00000000000..b706dce874e
 +                                                 "mmcargs=setenv bootargs console=${console},${baudrate} " BOOTARGS_CMA_SIZE \
 +                                                 "root=${mmcroot}\0"                                                         \
 +                                                 "loadbootscript="                                                           \
-+                                                 "fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0"                 \
++                                                 "ext4load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0"                 \
 +                                                 "bootscript=echo Running bootscript from mmc ...; "                         \
 +                                                 "source\0"                                                                  \
-+                                                 "loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0"         \
-+                                                 "loadfdt=fatload mmc ${mmcdev}:${mmcpart} ${fdt_addr} ${fdt_file}\0"        \
-+                                                 "loadtee=fatload mmc ${mmcdev}:${mmcpart} ${tee_addr} ${tee_file}\0"        \
++                                                 "loadimage=ext4load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0"         \
++                                                 "loadfdt=ext4load mmc ${mmcdev}:${mmcpart} ${fdt_addr} ${fdt_file}\0"        \
++                                                 "loadtee=ext4load mmc ${mmcdev}:${mmcpart} ${tee_addr} ${tee_file}\0"        \
 +                                                 "mmcboot=echo Booting from mmc ...; "                                       \
 +                                                 "run mmcargs; "                                                             \
 +                                                 "if test ${tee} = yes; then "                                               \
@@ -10568,5 +10811,5 @@ index 00000000000..b706dce874e
 +#endif
 +#endif
 -- 
-2.48.1
+2.52.0
 

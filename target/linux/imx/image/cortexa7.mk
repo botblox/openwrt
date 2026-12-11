@@ -125,7 +125,7 @@ define Device/botblox_ruggedsom
   BOARD_NAME := RuggedSOM
   DEVICE_PACKAGES += firmware-sdma u-boot-ruggedsom
   UBOOT := ruggedsom
-  DEVICE_DTS := imx6ull-botblox-swr-som
+  DEVICE_DTS := imx6ull-botblox-som
   KERNEL := kernel-bin
   IMAGES := sysupgrade.bin emmc.img emmc-efi.img emmc-no-uboot.img emmc-no-uboot-efi.img
   IMAGE/emmc.img := imx-uboot-no-spl

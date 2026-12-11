@@ -1,0 +1,44 @@
+From 94f9f5e72b908496337ac9ec178088df7d0bff0e Mon Sep 17 00:00:00 2001
+From: AaronElijah <aaronzakelijah@googlemail.com>
+Date: Fri, 11 Dec 2026 16:48:23 +0000
+Subject: [PATCH 2/2] feat: net: dsa: apply RMII normal mode
+
+- The MAC switch-side within Rugged SOM expects a 50Mhz clock input on pin symbol REFCLKI6 (RMII normal mode). This is supplied by the IMX6ULL ethernet MAC. Default driver did not explicitly set the RMII interface as expecting a 50Mhz clock input. In future, we can set a DT node for the ksz to specify its RMII reference clock direction
+---
+ drivers/net/dsa/microchip/ksz9477.c    | 4 ++++
+ drivers/net/dsa/microchip/ksz_common.c | 4 ++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/drivers/net/dsa/microchip/ksz9477.c b/drivers/net/dsa/microchip/ksz9477.c
+index 112d6ff0b70b..ab9b48190430 100644
+--- a/drivers/net/dsa/microchip/ksz9477.c
++++ b/drivers/net/dsa/microchip/ksz9477.c
+@@ -1296,6 +1296,10 @@ int ksz9477_setup(struct dsa_switch *ds)
+ 	/* enable global MIB counter freeze function */
+ 	ksz_cfg(dev, REG_SW_MAC_CTRL_6, SW_MIB_COUNTER_FREEZE, true);
+ 
++	/* enable IGMP and MLD snooping */
++	ksz_cfg(dev, S_MIRROR_CTRL, SW_IGMP_SNOOP, true);
++	ksz_cfg(dev, S_MIRROR_CTRL, SW_IPV6_MLD_SNOOP, true);
++
+ 	/* Make sure PME (WoL) is not enabled. If requested, it will
+ 	 * be enabled by ksz_wol_pre_shutdown(). Otherwise, some PMICs
+ 	 * do not like PME events changes before shutdown.
+diff --git a/drivers/net/dsa/microchip/ksz_common.c b/drivers/net/dsa/microchip/ksz_common.c
+index ff47c7cfc582..fadec1ff2fbf 100644
+--- a/drivers/net/dsa/microchip/ksz_common.c
++++ b/drivers/net/dsa/microchip/ksz_common.c
+@@ -3292,6 +3292,10 @@ static void ksz_set_xmii(struct ksz_device *dev, int port,
+ 		break;
+ 	case PHY_INTERFACE_MODE_RMII:
+ 		data8 |= bitval[P_RMII_SEL];
++		/* For RMII interface, set RMII Normal Mode */
++		/* KSZ switches that expect RMII clock input should uncomment this line */
++		/* A better way to enable this is to add a rmii_normal_mode flag to struct ksz_port*/
++		data8 |= P_MII_MAC_MODE;
+ 		break;
+ 	case PHY_INTERFACE_MODE_GMII:
+ 		data8 |= bitval[P_GMII_SEL];
+-- 
+2.52.0
+

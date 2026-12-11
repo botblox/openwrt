@@ -209,7 +209,7 @@ primary uboot env environment sits at 0x140000. The secondary env at 0x180000.
 
 - Ensure that the boot command uses `bootm` for a FIT file (.itb)
 
-### linux-at91
+### Linux kernel (OpenWrt) for at91 targets (target/linux/at91)
 
 - Device drivers for the MV88E6393X are enabled
 - Include the device tree for routercore
